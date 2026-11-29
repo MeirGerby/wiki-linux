@@ -1,0 +1,76 @@
+## [2026-11-08] ingest | Processed all six Markdown sources in raw/
+
+- Created: [[awk]], [[du]], [[find]], [[git-branch]], [[grep]], [[sed]], [[index]]
+- Updated:
+- Linked: Related command concepts and their raw source files.
+- Notes: The repository-referenced `.claude/commands/ingest.md` was not present; followed the ingest and page-format rules in `AGENTS.md` and `CLAUDE.md`. Source file `raw/git branch.md` describes `git-show-branch`.
+
+## [2026-11-16] source capture | Added official git-rev-list documentation
+
+- Created: `raw/rev-list.md`
+- Updated: `wiki/log.md`
+- Linked:
+- Notes: Retrieved the official Git documentation page and converted its rendered content to Markdown text. Existing files under `raw/` were left unchanged.
+
+## [2026-11-16] correction | Repaired raw/rev-list.md formatting
+
+- Created:
+- Updated: `raw/rev-list.md`, `wiki/log.md`
+- Linked:
+- Notes: Rebuilt the Markdown from the official page HTML, preserving section headings, inline code, and fenced code blocks while removing navigation and page chrome.
+
+## [2026-11-16] correction | Repaired raw/rev-list.md formatting
+
+- Created:
+- Updated: `raw/rev-list.md`, `wiki/log.md`
+- Linked:
+- Notes: Rebuilt the Markdown from the official page HTML, retaining documentation headings, inline code, and fenced examples while excluding site navigation. Confirmed the synopsis retains its `<options>`, `<commit>`, and `<path>` placeholders.
+
+## [2026-11-16] learning aid | Created an interactive Linux file-system anatomy chart
+
+- Created: `anatomy.html`
+- Updated: `wiki/log.md`
+- Linked: Official ASD-STE100 overview and Filesystem Hierarchy Standard from the page.
+- Notes: Explained that ASD-STE100 governs technical writing, while FHS describes common file-system hierarchy conventions. Used concise STE-style English; did not create a wiki concept page because this was a learning request.
+
+## [2026-11-18] learning aid update | Added Linux file-system commands to anatomy chart
+
+- Created:
+- Updated: `anatomy.html`, `wiki/log.md`
+- Linked:
+- Notes: Added practical commands for navigation, listing, reading, identifying, searching, and checking files and mounts. Examples are read-only.
+
+## [2026-11-18] learning aid update | Reorganized Linux command guide
+
+- Created:
+- Updated: `anatomy.html`, `wiki/log.md`
+- Linked:
+- Notes: Grouped commands by task, added search and category filters, and made descriptions expandable to reduce visual clutter. Added more file-system inspection examples.
+
+## [2026-11-29] build | Added wiki.html covering all raw and wiki pages
+
+- Created: `wiki.html`, `build-wiki.js`
+- Updated: `CLAUDE.md`, `wiki/log.md`
+- Linked: `[[...]]` links resolve to page sections inside `wiki.html`.
+- Notes: Added the rule that every page in `raw/` and `wiki/` must be in `wiki.html`. `raw/rev-list.md` is included but has no synthesized wiki page yet.
+
+## [2026-11-29] rules | Added the wiki.html rule to AGENTS.md
+
+- Created:
+- Updated: `AGENTS.md`, `wiki/log.md`, `wiki.html`
+- Linked:
+- Notes: Same rule as in `CLAUDE.md`.
+
+## [2026-11-29] ingest | Added the pasted command cheatsheet
+
+- Created: `raw/command-cheatsheet.md`, [[command-cheatsheet]]
+- Updated: [[index]], [[awk]], [[du]], [[find]], [[git-branch]], [[grep]], [[sed]], `wiki/log.md`, `wiki.html`
+- Linked: [[command-cheatsheet]] both ways with the six command pages.
+- Notes: Saved the pasted text as a new raw source; author not stated. Added notes and danger warnings marked as general knowledge; commands were not run. Removed Markdown link syntax from two commands in the wiki page only. Existing raw files were not changed.
+
+## [2026-11-29] publish | Prepared the first commit for GitHub
+
+- Created: `.gitignore`
+- Updated: `wiki/log.md`, `wiki.html`
+- Linked: https://github.com/MeirGerby/wiki-linux
+- Notes: Excluded local `.obsidian/` editor settings from Git.
