@@ -20,6 +20,7 @@ On GNU/Linux, this reports a human-readable total for each entry in the current 
 
 - [[find]]
 - [[command-cheatsheet]]
+- [[git-rev-list]]
 
 ## Sources
 

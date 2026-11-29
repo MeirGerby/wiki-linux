@@ -74,3 +74,17 @@
 - Updated: `wiki/log.md`, `wiki.html`
 - Linked: https://github.com/MeirGerby/wiki-linux
 - Notes: Excluded local `.obsidian/` editor settings from Git.
+
+## [2026-11-29] ingest | Ingested raw/rev-list.md
+
+- Created: [[git-rev-list]], [[git-history-simplification]], [[git-pretty-formats]]
+- Updated: [[index]], [[git-branch]], [[du]], `wiki/log.md`, `wiki.html`
+- Linked: [[git-rev-list]] both ways with [[git-branch]], [[du]], [[git-history-simplification]], and [[git-pretty-formats]].
+- Notes: Key ideas: commit selection is a set operation on reachability; the default path filtering can hide commits that changed a file. Preserved the source's branch-or-tag versus tag conflict for `--simplify-by-decoration`. Marked inferences where the raw text was garbled. Examples were not run. Not yet documented: git log, git bisect, git reflog, git merge-base, git cherry, git cat-file, git diff-tree, packing and repack, partial clone.
+
+## [2026-11-29] publish | Pushed the rev-list ingest to GitHub
+
+- Created:
+- Updated: `wiki/log.md`, `wiki.html`
+- Linked: https://github.com/MeirGerby/wiki-linux
+- Notes: Committed the three new Git pages and their related updates.

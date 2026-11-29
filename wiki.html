@@ -28,8 +28,8 @@ hr{border:0;border-top:1px solid var(--line)}
 <body>
 <nav>
 <input id="search" type="search" placeholder="Search all pages" aria-label="Search all pages">
-<p id="count" aria-live="polite">17 pages</p>
-<h2>Wiki pages</h2><ul><li><a href="#wiki-awk">awk</a></li><li><a href="#wiki-command-cheatsheet">command-cheatsheet</a></li><li><a href="#wiki-du">du</a></li><li><a href="#wiki-find">find</a></li><li><a href="#wiki-git-branch">git-branch</a></li><li><a href="#wiki-grep">grep</a></li><li><a href="#wiki-index">index</a></li><li><a href="#wiki-log">log</a></li><li><a href="#wiki-sed">sed</a></li></ul>
+<p id="count" aria-live="polite">20 pages</p>
+<h2>Wiki pages</h2><ul><li><a href="#wiki-awk">awk</a></li><li><a href="#wiki-command-cheatsheet">command-cheatsheet</a></li><li><a href="#wiki-du">du</a></li><li><a href="#wiki-find">find</a></li><li><a href="#wiki-git-branch">git-branch</a></li><li><a href="#wiki-git-history-simplification">git-history-simplification</a></li><li><a href="#wiki-git-pretty-formats">git-pretty-formats</a></li><li><a href="#wiki-git-rev-list">git-rev-list</a></li><li><a href="#wiki-grep">grep</a></li><li><a href="#wiki-index">index</a></li><li><a href="#wiki-log">log</a></li><li><a href="#wiki-sed">sed</a></li></ul>
 <h2>Raw sources</h2><ul><li><a href="#raw-awk">awk</a></li><li><a href="#raw-command-cheatsheet">command-cheatsheet</a></li><li><a href="#raw-du">du</a></li><li><a href="#raw-find">find</a></li><li><a href="#raw-git-branch">git branch</a></li><li><a href="#raw-grep">grep</a></li><li><a href="#raw-rev-list">rev-list</a></li><li><a href="#raw-sed">sed</a></li></ul>
 </nav>
 <main>
@@ -91,7 +91,7 @@ hr{border:0;border-top:1px solid var(--line)}
 <pre><code>du -sh *</code></pre>
 <p>On GNU/Linux, this reports a human-readable total for each entry in the current directory.</p>
 <h3>Related Concepts</h3>
-<ul><li><a href="#wiki-find">find</a></li><li><a href="#wiki-command-cheatsheet">command-cheatsheet</a></li></ul>
+<ul><li><a href="#wiki-find">find</a></li><li><a href="#wiki-command-cheatsheet">command-cheatsheet</a></li><li><a href="#wiki-git-rev-list">git-rev-list</a></li></ul>
 <h3>Sources</h3>
 <ul><li><a href="#raw-du">raw/du</a></li></ul>
 </article>
@@ -121,9 +121,113 @@ hr{border:0;border-top:1px solid var(--line)}
 <pre><code>git show-branch --all</code></pre>
 <p>This asks Git to display the branch histories it can find, including remote-tracking branches.</p>
 <h3>Related Concepts</h3>
-<ul><li><a href="#wiki-grep">grep</a></li><li><a href="#wiki-command-cheatsheet">command-cheatsheet</a></li></ul>
+<ul><li><a href="#wiki-grep">grep</a></li><li><a href="#wiki-command-cheatsheet">command-cheatsheet</a></li><li><a href="#wiki-git-rev-list">git-rev-list</a></li></ul>
 <h3>Sources</h3>
 <ul><li><a href="#raw-git-branch">raw/git branch</a></li></ul>
+</article>
+<article id="wiki-git-history-simplification">
+<p class="source">wiki/git-history-simplification.md</p>
+<h2>Git history simplification</h2>
+<h3>Definition</h3>
+<p>When you filter history by path, Git chooses which commits to show and how to connect them. This applies to <a href="#wiki-git-rev-list">git-rev-list</a>. For the paths you give, a commit is TREESAME to a parent if the filtered content is the same, and !TREESAME if it differs. A root commit is compared with an empty tree.</p>
+<h3>Mental Model</h3>
+<p>The default mode tells the shortest story that explains the final content. At a merge, if one parent is TREESAME, Git follows only that parent (only one, even if several match). The other sides are never walked. So a commit that really changed a file can be missing from its history. Other modes keep more of what happened.</p>
+<h3>Example</h3>
+<pre><code>git rev-list --full-history --simplify-merges HEAD -- file.txt</code></pre>
+<p>This command is built from the source's options. It keeps the side branches, then removes merges that add nothing to the history of <code>file.txt</code>.</p>
+<p>The source's example has this graph, filtered for a file <code>foo</code>. The top line follows each merge's first parent.</p>
+<pre><code>      .-A---M---N---O---P---Q
+     /     /   /   /   /   /
+    I     B   C   D   E   Y
+     \   /   /   /   /   /
+      `-------------'   X</code></pre>
+<p>The default mode reduces it to:</p>
+<pre><code>      .-A---N---O
+     /     /   /
+    I---------D</code></pre>
+<p><code>B</code> disappears because its merge <code>M</code> follows only one TREESAME parent.</p>
+<h3>Modes</h3>
+<ul><li>Default: the simplest history that explains the final tree.</li><li><code>--full-history</code> without parent rewriting: follows every parent of a merge. It lists the selected commits without showing how they connect.</li><li><code>--full-history</code> with parent rewriting (<code>--parents</code> or <code>--children</code>): always includes merges, and rewrites their parents to skip commits that are left out.</li><li><code>--dense</code>: includes walked commits that are not TREESAME to any parent.</li><li><code>--sparse</code>: includes all walked commits. Without <code>--full-history</code>, merges are still simplified.</li><li><code>--simplify-merges</code>: used with <code>--full-history</code>; removes merges that contribute nothing. It must walk the whole history before it returns any result, so it can be hard to use in very large repositories.</li><li><code>--show-pulls</code>: adds each merge that differs from its first parent but is TREESAME to a later parent. These merges &quot;pulled&quot; a change into a branch. This helps when you need to find which merge brought a change in, or made another change disappear. It can be combined with <code>--simplify-merges</code>.</li><li><code>--ancestry-path[=&lt;commit&gt;]</code>: in a range, keeps only the given commit, its ancestors, and its descendants. Without a value, it uses the excluded end of the range. You can repeat it.</li><li><code>--simplify-by-decoration</code>: shows the broad shape of history, based on commits that have refs. See Source Conflict.</li></ul>
+<h3>When to Use What</h3>
+<ul><li>A commit that changed a file is missing: try <code>--full-history</code>, with <code>--simplify-merges</code> to reduce noise.</li><li>You need the merge that brought in a change: use <code>--show-pulls</code>.</li><li>A bug started in commit <code>D</code> and you want the affected commits up to <code>M</code>: use <code>--ancestry-path D..M</code>. A plain <code>D..M</code> also includes commits that do not descend from <code>D</code>.</li></ul>
+<h3>Source Conflict</h3>
+<p>The source describes <code>--simplify-by-decoration</code> in two ways. The option list says it selects commits referred to by some branch or tag. The longer explanation says it omits commits that are not referenced by tags. The longer explanation also keeps commits that change the given paths. The source does not settle the difference between &quot;branch or tag&quot; and &quot;tags&quot;.</p>
+<h3>Related Concepts</h3>
+<ul><li><a href="#wiki-git-rev-list">git-rev-list</a></li></ul>
+<h3>Sources</h3>
+<ul><li><a href="#raw-rev-list">raw/rev-list</a></li></ul>
+</article>
+<article id="wiki-git-pretty-formats">
+<p class="source">wiki/git-pretty-formats.md</p>
+<h2>Git pretty formats</h2>
+<h3>Definition</h3>
+<p>Pretty formats control how commit information is printed, for example with <code>--pretty</code> or <code>--format</code> in <a href="#wiki-git-rev-list">git-rev-list</a>. You can use a built-in format or write your own with placeholders.</p>
+<h3>Mental Model</h3>
+<p>Pick a preset for people to read, or write a template. A custom format works a little like <code>printf</code>: text stays as it is, and each <code>%</code> placeholder is replaced with commit data. Use <code>%n</code> for a new line.</p>
+<h3>Example</h3>
+<pre><code>git rev-list --format='%h %an %ad %s' --date=short --no-commit-header HEAD</code></pre>
+<p>This command is built from the source's options. It prints the short hash, author, date, and subject of each commit. Without <code>--no-commit-header</code>, a custom format also gets a header line with <code>commit</code> and the object ID.</p>
+<h3>Built-in Formats</h3>
+<ul><li><code>oneline</code>: hash and title.</li><li><code>short</code>, <code>medium</code>, <code>full</code>, <code>fuller</code>: increasing or different levels of author, committer, date, and message detail. <code>medium</code> is the default.</li><li><code>reference</code>: short hash, title, and short date; for referring to a commit in a commit message.</li><li><code>email</code>, <code>mboxrd</code>: email-style output. <code>mboxrd</code> also quotes message lines that start with <code>From </code>.</li><li><code>raw</code>: the commit as stored, with full hashes and true parents.</li><li><code>--oneline</code> is short for <code>--pretty=oneline --abbrev-commit</code>.</li></ul>
+<h3>Common Placeholders</h3>
+<ul><li>Commit: <code>%H</code> hash, <code>%h</code> short hash, <code>%T</code> tree hash, <code>%P</code> parent hashes.</li><li>Author: <code>%an</code> name, <code>%ae</code> email, <code>%ad</code> date, <code>%ar</code> relative date, <code>%as</code> short date.</li><li>Committer: <code>%cn</code>, <code>%ce</code>, <code>%cd</code>, <code>%cr</code>, <code>%cs</code>.</li><li>Message: <code>%s</code> subject, <code>%b</code> body, <code>%B</code> raw subject and body.</li><li>Refs: <code>%d</code> or <code>%D</code> ref names.</li><li>Signature: <code>%G?</code> status and <code>%GS</code> signer.</li><li>Literal: <code>%n</code> new line, <code>%%</code> percent sign.</li><li>Layout and color: <code>%&lt;(&lt;n&gt;)</code> pads the next placeholder to a width; <code>%Cred</code>, <code>%Cgreen</code>, <code>%Cblue</code>, and <code>%Creset</code> set colors.</li></ul>
+<p><code>%aN</code> and <code>%aE</code> apply <code>.mailmap</code> to the author name and email. Some placeholders need other options or commands: reflog <code>%g*</code> values are empty unless you walk reflogs, and <code>%S</code> works only with <code>git log</code>.</p>
+<h3>format and tformat</h3>
+<ul><li><code>format:</code> puts a separator between entries, so the last line may have no final new line.</li><li><code>tformat:</code> puts a terminator after every entry, including the last.</li><li>A format string that is not a preset name but contains <code>%</code> is treated as <code>tformat:</code>.</li></ul>
+<h3>Dates</h3>
+<p><code>--date=&lt;format&gt;</code> changes human-readable dates. Choices include <code>relative</code>, <code>local</code>, <code>iso</code>, <code>iso-strict</code>, <code>rfc</code>, <code>short</code>, <code>raw</code>, <code>human</code>, <code>unix</code>, <code>default</code>, and <code>format:&lt;strftime string&gt;</code>. Add <code>-local</code> to use your local time zone; it does not change <code>relative</code> or <code>unix</code> values.</p>
+<h3>Source Notes</h3>
+<ul><li>Many placeholder lines in the raw file lost formatting, especially the column-width ones. Check the official page before you rely on exact syntax.</li><li>The source's note on <code>--date=unix</code> compares it with <code>--raw</code>. It probably means <code>--date=raw</code>; this is an inference.</li></ul>
+<h3>Related Concepts</h3>
+<ul><li><a href="#wiki-git-rev-list">git-rev-list</a></li></ul>
+<h3>Sources</h3>
+<ul><li><a href="#raw-rev-list">raw/rev-list</a></li></ul>
+</article>
+<article id="wiki-git-rev-list">
+<p class="source">wiki/git-rev-list.md</p>
+<h2>git rev-list</h2>
+<h3>Definition</h3>
+<p><code>git rev-list</code> lists the commits reachable by following parent links from the commits you give it, and excludes those reachable from commits marked with <code>^</code>. By default, the output is in reverse chronological order. It can build and traverse commit ancestry graphs, and its options serve commands as different as <code>git bisect</code> and <code>git repack</code>.</p>
+<h3>Mental Model</h3>
+<p>Think of it as a set operation:</p>
+<ul><li>Collect everything reachable from the included commits.</li><li>Subtract everything reachable from the <code>^</code> commits.</li><li>Apply any further limits, such as options or paths.</li></ul>
+<p><code>git rev-list foo bar ^baz</code> means &quot;commits reachable from <code>foo</code> or <code>bar</code>, but not from <code>baz</code>&quot;.</p>
+<h3>Example</h3>
+<pre><code>git rev-list @{upstream}..HEAD</code></pre>
+<p>This lists the commits that are on the current branch but not on its upstream branch.</p>
+<h3>Range Notation</h3>
+<ul><li><code>A..B</code> is short for <code>^A B</code>. For example, <code>origin..HEAD</code> is the same as <code>HEAD ^origin</code>.</li><li><code>A...B</code> is the symmetric difference, useful for merges. It is the same as <code>A B --not $(git merge-base --all A B)</code>.</li><li><code>--not</code> reverses the meaning of <code>^</code> for the revisions after it, up to the next <code>--not</code>.</li></ul>
+<h3>Comparing Two Sides</h3>
+<p>These work with a symmetric difference such as <code>A...B</code>.</p>
+<ul><li><code>--left-right</code>: marks left-side commits with <code>&lt;</code> and right-side commits with <code>&gt;</code>.</li><li><code>--left-only</code>, <code>--right-only</code>: list one side only.</li><li><code>--cherry-pick</code>: omits commits that introduce the same change as a commit on the other side.</li><li><code>--cherry-mark</code>: keeps them, marking equivalent commits <code>=</code> and others <code>+</code>.</li><li><code>--cherry</code>: same as <code>--right-only --cherry-mark --no-merges</code>.</li><li><code>--boundary</code>: also shows excluded boundary commits, prefixed with <code>-</code>.</li><li><code>--count</code>: prints only the number of commits. With <code>--left-right</code>, it prints one count for each side.</li></ul>
+<h3>Choosing Starting Points</h3>
+<ul><li><code>--all</code>: all refs in <code>refs/</code>, plus <code>HEAD</code>.</li><li><code>--branches</code>, <code>--tags</code>, <code>--remotes</code>: that group of refs, with an optional pattern.</li><li><code>--glob=&lt;pattern&gt;</code>: refs that match a shell glob.</li><li><code>--exclude=&lt;pattern&gt;</code>: removes matches from the next <code>--all</code>, <code>--branches</code>, <code>--tags</code>, <code>--remotes</code>, or <code>--glob</code>. Put it before that option.</li><li><code>--reflog</code>: objects mentioned by reflogs.</li><li><code>--stdin</code>: also reads revisions from standard input.</li></ul>
+<h3>Limiting Commits</h3>
+<p>Adding more limiting options usually narrows the output, unless an option says otherwise. Limits apply before ordering and formatting options such as <code>--reverse</code>.</p>
+<ul><li>Number: <code>-n &lt;number&gt;</code> or <code>--max-count=&lt;number&gt;</code>; <code>--skip=&lt;number&gt;</code>; <code>--max-count-oldest=&lt;number&gt;</code> for the last ones that would be shown.</li><li>Date: <code>--since</code> or <code>--after</code>; <code>--until</code> or <code>--before</code>. <code>--since-as-filter</code> checks every commit in the range instead of stopping at the first older one.</li><li>People: <code>--author=&lt;pattern&gt;</code>, <code>--committer=&lt;pattern&gt;</code>. Repeating one of these matches any of its patterns.</li><li>Message: <code>--grep=&lt;pattern&gt;</code>. Repeated patterns match any one; <code>--all-match</code> requires all; <code>--invert-grep</code> selects messages that do not match.</li><li>Pattern type: basic regular expressions by default; <code>-E</code> extended, <code>-F</code> fixed strings, <code>-P</code> Perl-compatible (needs support compiled into Git); <code>-i</code> ignores case.</li><li>Parents: <code>--merges</code> (at least 2), <code>--no-merges</code> (at most 1), <code>--max-parents=0</code> (root commits), <code>--min-parents=3</code> (octopus merges).</li><li><code>--first-parent</code>: follows only the first parent of a merge.</li><li>Paths: <code>git rev-list HEAD -- Documentation/</code> lists commits that touched that directory. See <a href="#wiki-git-history-simplification">git-history-simplification</a>.</li></ul>
+<h3>Ordering</h3>
+<ul><li>Default: reverse chronological order.</li><li><code>--date-order</code>, <code>--author-date-order</code>: no parent appears before all its children are shown; otherwise ordered by commit or author time.</li><li><code>--topo-order</code>: the same parent rule, and it avoids mixing parallel lines of history.</li><li><code>--reverse</code>: reverses the selected commits. It cannot be combined with <code>--walk-reflogs</code>.</li><li><code>-g</code> or <code>--walk-reflogs</code>: walks reflog entries, newest first, instead of ancestry. Exclusions and ranges cannot be used with it.</li></ul>
+<h3>Bisection Helpers</h3>
+<ul><li><code>--bisect</code>: outputs one commit roughly halfway between the included and excluded commits. Testing new midpoints repeatedly finds the change that introduced a regression, by binary search. It also uses the bisection refs in <code>refs/bisect/</code>.</li><li><code>--bisect-vars</code>: prints the midpoint and counts as shell variable assignments.</li><li><code>--bisect-all</code>: lists all candidates ordered by distance, so you can pick another one if a commit cannot be tested.</li></ul>
+<h3>Objects and Repository Size</h3>
+<p>These object options mainly serve repository packing.</p>
+<ul><li><code>--objects</code>: also lists the objects referenced by the commits. <code>--objects foo ^bar</code> means the objects you need if you have <code>bar</code> but not <code>foo</code>.</li><li><code>--filter=&lt;spec&gt;</code>: omits some objects, for example <code>blob:none</code>, <code>blob:limit=1k</code>, <code>tree:&lt;depth&gt;</code>, or <code>object:type=&lt;type&gt;</code>. Explicitly named objects are still printed unless you add <code>--filter-provided-objects</code>.</li><li><code>--missing=&lt;action&gt;</code>: controls what happens with missing objects. The default is <code>error</code>; other values include <code>allow-any</code>, <code>allow-promisor</code>, <code>print</code>, and <code>print-info</code>.</li><li><code>--disk-usage</code> or <code>--disk-usage=human</code>: prints the total on-disk bytes of the selected commits or objects. See <a href="#wiki-du">du</a> for measuring files and directories.</li></ul>
+<p>This source example reports the size of what each ref adds beyond <code>HEAD</code>, which can reveal accidentally committed large files:</p>
+<pre><code>git for-each-ref --format='%(refname)' |
+while read branch
+do
+    size=$(git rev-list --disk-usage --objects HEAD..$branch)
+    echo &quot;$size $branch&quot;
+done |
+sort -n</code></pre>
+<h3>Output</h3>
+<ul><li><code>--oneline</code>, <code>--pretty</code>, <code>--format</code>: see <a href="#wiki-git-pretty-formats">git-pretty-formats</a>.</li><li><code>--graph</code>: draws a text graph. It implies <code>--topo-order</code>, rewrites parents, and cannot be combined with <code>--no-walk</code>.</li><li><code>--parents</code>, <code>--children</code>: also print parents or children, and turn on parent rewriting.</li><li><code>--quiet</code>: prints nothing, so a script can test the exit status to check whether a range is fully connected.</li><li><code>-z</code>: separates records with NUL bytes. It works only with the <code>--objects</code>, <code>--boundary</code>, and <code>--missing</code> output options.</li></ul>
+<h3>Source Notes</h3>
+<ul><li>In the <code>--disk-usage</code> description, the raw file splits the equivalent command over separate lines. It appears to mean piping into <code>git cat-file --batch-check='%(objectsize:disk)'</code>. This reading is an inference from the garbled text. The source says <code>--disk-usage</code> is much faster.</li><li>The source was retrieved on 2026-11-16. Option support can differ between Git versions (general knowledge).</li></ul>
+<h3>Related Concepts</h3>
+<ul><li><a href="#wiki-git-branch">git-branch</a></li><li><a href="#wiki-git-history-simplification">git-history-simplification</a></li><li><a href="#wiki-git-pretty-formats">git-pretty-formats</a></li><li><a href="#wiki-du">du</a></li></ul>
+<h3>Sources</h3>
+<ul><li><a href="#raw-rev-list">raw/rev-list</a></li></ul>
 </article>
 <article id="wiki-grep">
 <p class="source">wiki/grep.md</p>
@@ -148,7 +252,7 @@ hr{border:0;border-top:1px solid var(--line)}
 <h3>Filesystem Usage</h3>
 <ul><li><a href="#wiki-du">du</a> — estimate file and directory space usage.</li><li><a href="#wiki-find">find</a> — locate entries for further inspection.</li></ul>
 <h3>Git</h3>
-<ul><li><a href="#wiki-git-branch">git-branch</a> — understand branch references and compare histories with <code>git show-branch</code>.</li></ul>
+<ul><li><a href="#wiki-git-branch">git-branch</a> — understand branch references and compare histories with <code>git show-branch</code>.</li><li><a href="#wiki-git-rev-list">git-rev-list</a> — select commits by reachability, then limit, order, and count them.</li><li><a href="#wiki-git-history-simplification">git-history-simplification</a> — understand which commits appear when history is filtered by path.</li><li><a href="#wiki-git-pretty-formats">git-pretty-formats</a> — control how commit information is printed.</li></ul>
 <h3>Command Reference</h3>
 <ul><li><a href="#wiki-command-cheatsheet">command-cheatsheet</a> — short shell commands grouped by task, with safety notes.</li></ul>
 </article>
@@ -176,6 +280,10 @@ hr{border:0;border-top:1px solid var(--line)}
 <ul><li>Created: <code>raw/command-cheatsheet.md</code>, <a href="#wiki-command-cheatsheet">command-cheatsheet</a></li><li>Updated: <a href="#wiki-index">index</a>, <a href="#wiki-awk">awk</a>, <a href="#wiki-du">du</a>, <a href="#wiki-find">find</a>, <a href="#wiki-git-branch">git-branch</a>, <a href="#wiki-grep">grep</a>, <a href="#wiki-sed">sed</a>, <code>wiki/log.md</code>, <code>wiki.html</code></li><li>Linked: <a href="#wiki-command-cheatsheet">command-cheatsheet</a> both ways with the six command pages.</li><li>Notes: Saved the pasted text as a new raw source; author not stated. Added notes and danger warnings marked as general knowledge; commands were not run. Removed Markdown link syntax from two commands in the wiki page only. Existing raw files were not changed.</li></ul>
 <h3>[2026-11-29] publish | Prepared the first commit for GitHub</h3>
 <ul><li>Created: <code>.gitignore</code></li><li>Updated: <code>wiki/log.md</code>, <code>wiki.html</code></li><li>Linked: https://github.com/MeirGerby/wiki-linux</li><li>Notes: Excluded local <code>.obsidian/</code> editor settings from Git.</li></ul>
+<h3>[2026-11-29] ingest | Ingested raw/rev-list.md</h3>
+<ul><li>Created: <a href="#wiki-git-rev-list">git-rev-list</a>, <a href="#wiki-git-history-simplification">git-history-simplification</a>, <a href="#wiki-git-pretty-formats">git-pretty-formats</a></li><li>Updated: <a href="#wiki-index">index</a>, <a href="#wiki-git-branch">git-branch</a>, <a href="#wiki-du">du</a>, <code>wiki/log.md</code>, <code>wiki.html</code></li><li>Linked: <a href="#wiki-git-rev-list">git-rev-list</a> both ways with <a href="#wiki-git-branch">git-branch</a>, <a href="#wiki-du">du</a>, <a href="#wiki-git-history-simplification">git-history-simplification</a>, and <a href="#wiki-git-pretty-formats">git-pretty-formats</a>.</li><li>Notes: Key ideas: commit selection is a set operation on reachability; the default path filtering can hide commits that changed a file. Preserved the source's branch-or-tag versus tag conflict for <code>--simplify-by-decoration</code>. Marked inferences where the raw text was garbled. Examples were not run. Not yet documented: git log, git bisect, git reflog, git merge-base, git cherry, git cat-file, git diff-tree, packing and repack, partial clone.</li></ul>
+<h3>[2026-11-29] publish | Pushed the rev-list ingest to GitHub</h3>
+<ul><li>Created:</li><li>Updated: <code>wiki/log.md</code>, <code>wiki.html</code></li><li>Linked: https://github.com/MeirGerby/wiki-linux</li><li>Notes: Committed the three new Git pages and their related updates.</li></ul>
 </article>
 <article id="wiki-sed">
 <p class="source">wiki/sed.md</p>

@@ -15,6 +15,9 @@
 ## Git
 
 - [[git-branch]] — understand branch references and compare histories with `git show-branch`.
+- [[git-rev-list]] — select commits by reachability, then limit, order, and count them.
+- [[git-history-simplification]] — understand which commits appear when history is filtered by path.
+- [[git-pretty-formats]] — control how commit information is printed.
 
 ## Command Reference
 

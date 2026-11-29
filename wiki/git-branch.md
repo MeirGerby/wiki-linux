@@ -20,6 +20,7 @@ This asks Git to display the branch histories it can find, including remote-trac
 
 - [[grep]]
 - [[command-cheatsheet]]
+- [[git-rev-list]]
 
 ## Sources
 
