@@ -88,3 +88,31 @@
 - Updated: `wiki/log.md`, `wiki.html`
 - Linked: https://github.com/MeirGerby/wiki-linux
 - Notes: Committed the three new Git pages and their related updates.
+
+## [2026-11-29] ingest | Added overview pages for raw/comprare_files and raw/password_cracking
+
+- Created: `raw/comprare_files/` (README plus diff, cmp, comm, checksum, rsync, meld)
+  and `raw/password_cracking/` overview files for all 15 existing empty tool
+  folders (README plus cewl, crunch, hash_identifier, hydra, hydra_ftp,
+  hydra_http, hydra_ssh, john, maskprocessor, medusa, ncrack, ophcrack,
+  patator, rainbowcrack, sashcat)
+- Updated: `build-wiki.js`, `wiki.html`, `wiki/log.md`
+- Linked: tool pages cross-reference each other by folder name (e.g.
+  [[hydra]], [[rainbowcrack]], [[maskprocessor]]); the two category README
+  files list their tools.
+- Notes: `raw/comprare_files` and `raw/password_cracking/*` were empty
+  directories with no source file; wrote original overview-plus-examples
+  content rather than ingesting an external document, since there was no
+  source to ingest. No wiki/ synthesis pages were created for these yet
+  (orphan gap) since the request was scoped to raw/ and wiki.html.
+  `raw/password_cracking` carries an authorization/ethics note (these are
+  dual-use security tools; examples use placeholder targets such as
+  192.0.2.10, a documentation-reserved address, not real hosts). The
+  `sashcat` folder name almost certainly means `hashcat`; noted explicitly
+  in that page rather than renamed. Redesigned wiki.html: collapsible
+  per-folder navigation (so the 15 password-cracking tools group under one
+  entry instead of a flat list), tool/category folder-name aliases for
+  [[wikilinks]], copy-to-clipboard buttons on code blocks, a mobile nav
+  toggle, a back-to-top button, and smoother transitions/typography.
+  Existing files in `raw/` were not modified; their checksums are
+  unchanged.
